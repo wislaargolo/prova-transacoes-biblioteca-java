@@ -1,9 +1,8 @@
-package biblioteca;
+package biblioteca.service;
 
 import biblioteca.data.BookRepository;
 import biblioteca.exception.NotFoundException;
 import biblioteca.model.Book;
-import biblioteca.service.CatalogService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

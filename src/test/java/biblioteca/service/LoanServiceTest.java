@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.service;
 
 import biblioteca.data.BookRepository;
 import biblioteca.data.LoanRepository;
@@ -9,10 +9,6 @@ import biblioteca.exception.BusinessException;
 import biblioteca.model.Book;
 import biblioteca.model.Loan;
 import biblioteca.model.Member;
-import biblioteca.service.CatalogService;
-import biblioteca.service.LoanPolicy;
-import biblioteca.service.LoanService;
-import biblioteca.service.MemberService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

@@ -1,6 +1,5 @@
-package biblioteca;
+package biblioteca.cli;
 
-import biblioteca.cli.Command;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

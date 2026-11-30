@@ -26,10 +26,6 @@ public final class CatalogCommands implements CommandGroup {
                 new CommandDefinition("buscar", "buscar <termo>", "procura por título, autor ou gênero", this::search));
     }
 
-    /**
-     * Comando de referência: se ficar em dúvida sobre estilo, copie o que está
-     * aqui.
-     */
     private void catalog() {
         Console.title("Acervo");
         showBooks(catalogService.catalog());

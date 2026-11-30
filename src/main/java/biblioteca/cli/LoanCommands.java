@@ -1,5 +1,6 @@
 package biblioteca.cli;
 
+import biblioteca.dto.BorrowReceipt;
 import biblioteca.dto.ReturnReceipt;
 import biblioteca.model.Loan;
 import biblioteca.service.LoanService;
@@ -31,8 +32,9 @@ public final class LoanCommands implements CommandGroup {
             return;
         }
 
-        Loan loan = loanService.borrow(bookId.getAsInt(), memberId.getAsInt());
-        Console.info("Emprestado. Devolução até " + DisplayFormatter.date(loan.dueDate()) + ".");
+        BorrowReceipt receipt = loanService.borrow(bookId.getAsInt(), memberId.getAsInt());
+        Console.info(receipt.book().title() + " emprestado para " + receipt.member().name()
+                + ". Devolução até " + DisplayFormatter.date(receipt.loan().dueDate()) + ".");
     }
 
     private void giveBack(Command command) {
@@ -44,11 +46,12 @@ public final class LoanCommands implements CommandGroup {
         }
 
         ReturnReceipt receipt = loanService.giveBack(bookId.getAsInt(), memberId.getAsInt());
+        String returned = receipt.member().name() + " devolveu " + receipt.book().title();
         if (receipt.wasLate()) {
-            Console.info("Devolvido com " + DisplayFormatter.days(receipt.daysOverdue()) + " de atraso: o prazo era "
+            Console.info(returned + " com " + DisplayFormatter.days(receipt.daysOverdue()) + " de atraso: o prazo era "
                     + DisplayFormatter.date(receipt.loan().dueDate()) + ".");
         } else {
-            Console.info("Devolvido no prazo.");
+            Console.info(returned + " no prazo.");
         }
     }
 }

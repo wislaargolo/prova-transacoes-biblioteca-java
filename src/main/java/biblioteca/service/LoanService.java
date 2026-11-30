@@ -3,6 +3,7 @@ package biblioteca.service;
 import biblioteca.data.LoanRepository;
 import biblioteca.dto.ActiveLoan;
 import biblioteca.dto.BookAvailability;
+import biblioteca.dto.BorrowReceipt;
 import biblioteca.dto.ReturnReceipt;
 import biblioteca.model.Book;
 import biblioteca.model.Loan;
@@ -50,14 +51,15 @@ public final class LoanService {
                 .toList();
     }
 
-    public Loan borrow(int bookId, int memberId) {
+    public BorrowReceipt borrow(int bookId, int memberId) {
         Book book = catalogService.getBook(bookId);
         Member member = memberService.getMember(memberId);
         LocalDate today = LocalDate.now(clock);
 
         ensureCanBorrow(book, member, today);
 
-        return loanRepository.createLoan(bookId, memberId, today, today.plusDays(policy.loanPeriodDays()));
+        Loan loan = loanRepository.createLoan(bookId, memberId, today, today.plusDays(policy.loanPeriodDays()));
+        return new BorrowReceipt(loan, book, member);
     }
 
     public ReturnReceipt giveBack(int bookId, int memberId) {
@@ -70,7 +72,7 @@ public final class LoanService {
 
         Loan returned = loan.returnedOn(today);
         loanRepository.updateLoan(returned);
-        return new ReturnReceipt(returned, returned.daysOverdue(today));
+        return new ReturnReceipt(returned, book, member, returned.daysOverdue(today));
     }
 
     public List<ActiveLoan> memberLoans(Member member) {

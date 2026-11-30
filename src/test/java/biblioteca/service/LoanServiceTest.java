@@ -64,7 +64,7 @@ class LoanServiceTest {
         @Test
         @DisplayName("o prazo de devolução é de 14 dias")
         void prazoDe14Dias() {
-            Loan loan = loanService.borrow(DUNA.id(), ANA.id());
+            Loan loan = loanService.borrow(DUNA.id(), ANA.id()).loan();
 
             assertEquals(TODAY, loan.borrowedAt());
             assertEquals(TODAY.plusDays(14), loan.dueDate());

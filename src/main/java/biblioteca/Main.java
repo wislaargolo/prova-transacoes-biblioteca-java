@@ -1,88 +1,39 @@
 package biblioteca;
 
-import biblioteca.cli.Command;
-import biblioteca.cli.Console;
-import biblioteca.data.Library;
-import biblioteca.model.Book;
-import biblioteca.service.LibraryService;
+import biblioteca.cli.CatalogCommands;
+import biblioteca.cli.LoanCommands;
+import biblioteca.cli.MemberCommands;
+import biblioteca.cli.Shell;
+import biblioteca.config.LoggingConfig;
+import biblioteca.config.SeedData;
+import biblioteca.data.BookRepository;
+import biblioteca.data.LoanRepository;
+import biblioteca.data.MemberRepository;
+import biblioteca.service.CatalogService;
+import biblioteca.service.LoanService;
+import biblioteca.service.LoanPolicy;
+import biblioteca.service.MemberService;
 
-import java.util.ArrayList;
+import java.time.Clock;
 import java.util.List;
-import java.util.Optional;
-import java.util.Scanner;
 
 public final class Main {
 
     public static void main(String[] args) {
-        LibraryService service = new LibraryService(new Library());
-        Scanner scanner = new Scanner(System.in);
+        Clock clock = Clock.systemDefaultZone();
+        LoggingConfig.configure();
 
-        Console.title("Biblioteca");
-        Console.info("Digite 'ajuda' para ver os comandos, 'sair' para encerrar.");
+        LoanRepository loanRepository = new LoanRepository();
+        SeedData.loans(loanRepository, clock);
 
-        while (true) {
-            System.out.print("\n> ");
-            if (!scanner.hasNextLine()) {
-                return;
-            }
-
-            Optional<Command> parsed = Command.parse(scanner.nextLine());
-            if (parsed.isEmpty()) {
-                continue;
-            }
-            Command command = parsed.get();
-
-            switch (command.name()) {
-                case "ajuda" -> showHelp();
-                case "listar" -> showCatalog(service);
-                case "sair" -> {
-                    Console.info("Até mais.");
-                    return;
-                }
-                // TODO (Tarefas 2 a 4): implementar os comandos novos aqui.
-                case "buscar", "emprestar", "devolver", "membro" ->
-                        Console.error("comando '" + command.name() + "' ainda não implementado");
-                default ->
-                        Console.error("não conheço o comando '" + command.name() + "'. Tente 'ajuda'.");
-            }
-        }
-    }
-
-    private static void showHelp() {
-        Console.title("Comandos");
-        Console.table(
-                List.of("comando", "o que faz"),
-                List.of(
-                        List.of("listar", "mostra o acervo"),
-                        List.of("buscar <termo>", "procura por título, autor ou gênero"),
-                        List.of("emprestar <livro> <membro>", "empresta um exemplar a um membro"),
-                        List.of("devolver <livro> <membro>", "devolve um exemplar"),
-                        List.of("membro <id>", "mostra os empréstimos de um membro"),
-                        List.of("ajuda", "mostra esta lista"),
-                        List.of("sair", "encerra o programa")));
-    }
-
-    /**
-     * Comando de referência: se ficar em dúvida sobre estilo, copie o que está
-     * aqui.
-     *
-     * <p>TODO (Tarefa 1): hoje a tabela mostra quantos exemplares a biblioteca
-     * tem no total. Ela precisa mostrar quantos estão disponíveis agora. Veja o
-     * enunciado.
-     */
-    private static void showCatalog(LibraryService service) {
-        Console.title("Acervo");
-
-        List<List<String>> rows = new ArrayList<>();
-        for (Book book : service.catalog()) {
-            rows.add(List.of(
-                    String.valueOf(book.id()),
-                    book.title(),
-                    book.author(),
-                    book.genre(),
-                    String.valueOf(book.copies())));
-        }
-
-        Console.table(List.of("id", "título", "autor", "gênero", "exemplares"), rows);
+        CatalogService catalogService = new CatalogService(new BookRepository(SeedData.books()));
+        MemberService memberService = new MemberService(new MemberRepository(SeedData.members()));
+        LoanService loanService = new LoanService(
+                loanRepository, clock, LoanPolicy.DEFAULT, catalogService, memberService
+        );
+        new Shell(List.of(
+                new CatalogCommands(catalogService, loanService),
+                new LoanCommands(loanService),
+                new MemberCommands(memberService, loanService))).run();
     }
 }

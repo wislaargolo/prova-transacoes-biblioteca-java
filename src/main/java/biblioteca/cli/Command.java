@@ -3,6 +3,7 @@ package biblioteca.cli;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * Uma linha digitada no terminal, já quebrada em nome e argumentos.
@@ -13,6 +14,19 @@ public record Command(String name, List<String> arguments) {
 
     public Optional<String> argument(int index) {
         return index < arguments.size() ? Optional.of(arguments.get(index)) : Optional.empty();
+    }
+
+    /** Vazio quando o argumento não existe ou não é um número inteiro. */
+    public OptionalInt intArgument(int index) {
+        Optional<String> argument = argument(index);
+        if (argument.isEmpty()) {
+            return OptionalInt.empty();
+        }
+        try {
+            return OptionalInt.of(Integer.parseInt(argument.get()));
+        } catch (NumberFormatException e) {
+            return OptionalInt.empty();
+        }
     }
 
     /** Devolve vazio quando a linha está em branco. */

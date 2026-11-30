@@ -2,6 +2,8 @@ package biblioteca.cli;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Tudo que o programa escreve na tela passa por aqui.
@@ -13,6 +15,8 @@ import java.util.List;
  */
 public final class Console {
 
+    private static final Logger LOGGER = Logger.getLogger(Console.class.getName());
+
     private Console() {
     }
 
@@ -22,12 +26,21 @@ public final class Console {
         System.out.println("-".repeat(text.length()));
     }
 
+    public static void prompt() {
+        System.out.print("\n> ");
+    }
+
     public static void info(String text) {
         System.out.println(text);
     }
 
     public static void error(String text) {
         System.out.println("erro: " + text);
+    }
+
+    public static void unexpected(Throwable cause) {
+        error("algo inesperado aconteceu e o comando não foi concluído");
+        LOGGER.log(Level.SEVERE, "erro inesperado", cause);
     }
 
     /**

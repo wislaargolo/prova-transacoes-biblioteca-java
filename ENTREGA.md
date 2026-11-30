@@ -60,8 +60,8 @@ As quatro tarefas estão implementadas com testes das regras
   imutáveis
 
 ### Testes
-- **`LoanServiceTest` cobre as regras das Tarefas 1, 3 e 4. `CatalogServiceTest` cobre a
-  busca e os ids inexistentes
+- **`LoanServiceTest` cobre as regras das Tarefas 1, 3 e 4**.
+  `CatalogServiceTest` cobre a busca e os ids inexistentes
 
 ## O que mudei no que já existia
 
